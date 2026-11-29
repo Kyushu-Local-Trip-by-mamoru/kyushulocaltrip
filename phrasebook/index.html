@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Japan Phrasebook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;500;600&family=Noto+Sans+JP:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friend's handwritten cheat sheet, made reliable — calm, clear, quick in a noisy shop
+   IDEA: a personal phrase wallet; each card is something you hand to staff
+   PICTURE: the phrase list itself; tapping a card turns the phone into a big "show me" sign
+   COLOUR and TYPE: white, ink black, mamoru red #E4002B; Archivo headings, Inter body, Noto Sans JP for Japanese
+   LAYOUT: one phone-width column, sticky search and category chips, show-mode overlay */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#111,#f4f4f4);--mute:light-dark(#555,#b5b5b5);--line:light-dark(#e3e3e3,#2d2d2d);--card:light-dark(#fff,#1a1a1a);--soft:light-dark(#f5f5f5,#202020);--red:#E4002B;--redink:light-dark(#c4001f,#ff5a6e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.app{max-width:520px;margin:0 auto;padding:0 16px 48px}
+header{padding:22px 0 14px}
+.brand{font:700 13px/1 Inter,sans-serif;color:var(--redink)}
+h1{font:800 30px/1.05 Archivo,sans-serif;margin:8px 0 4px;text-wrap:balance}
+.sub{color:var(--mute);font-size:15px;margin:0}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 8px;border-bottom:1px solid var(--line)}
+input,textarea,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px 14px;width:100%}
+input:focus,textarea:focus,select:focus,button:focus-visible,.card:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:10px 16px;font:600 14px Inter,sans-serif;min-height:44px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sos{margin:14px 0 0;background:var(--red);color:#fff;border-radius:16px;padding:14px 16px;font-weight:600}
+.sos b{font:800 22px Archivo,sans-serif;margin-right:4px}
+.list{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.card{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 12px 14px 16px;cursor:pointer;text-align:left;width:100%;color:inherit;font:inherit}
+.card .t{flex:1}
+.en{font-size:14px;color:var(--mute)}
+.jp{font:700 21px/1.35 "Noto Sans JP",sans-serif;margin-top:2px}
+.ro{font-size:13px;color:var(--mute);margin-top:2px}
+.star{flex:none;width:44px;height:44px;border:0;background:none;color:var(--mute);font-size:22px;cursor:pointer;border-radius:12px}
+.star[aria-pressed=true]{color:var(--redink)}
+.empty{color:var(--mute);text-align:center;padding:28px 8px}
+.edits{display:flex;gap:8px;margin-top:10px}
+.btn{border:0;border-radius:999px;padding:12px 18px;min-height:44px;font:700 15px Inter,sans-serif;cursor:pointer;background:var(--red);color:#fff}
+.btn.ghost{background:none;color:var(--ink);border:1.5px solid var(--line)}
+.btn.small{padding:8px 14px;min-height:40px;font-size:14px}
+section.box{margin-top:28px;background:var(--soft);border-radius:20px;padding:18px}
+h2{font:800 20px/1.1 Archivo,sans-serif;margin:0 0 6px}
+.box p{margin:0 0 12px;color:var(--mute);font-size:15px}
+label{display:block;font-size:14px;font-weight:600;margin:10px 0 6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.foot{font-size:13px;color:var(--mute);text-align:center;margin-top:28px}
+.show{position:fixed;inset:0;z-index:20;background:#fff;color:#111;display:none;flex-direction:column;padding:20px}
+.show.on{display:flex}
+.show .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.show .big{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;text-align:center}
+.show .bigjp{font:700 clamp(34px,10vw,64px)/1.3 "Noto Sans JP",sans-serif;text-wrap:balance}
+.show .bigen{font-size:17px;color:#555}
+.show .bigro{font-size:15px;color:#555}
+.show .ctl{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.show .btn.ghost{color:#111;border-color:#ccc}
+.msg{min-height:20px;font-size:14px;color:#555;text-align:center}
+@media (prefers-reduced-motion:no-preference){.show.on{animation:up .18s ease-out}@keyframes up{from{opacity:0;transform:translateY(12px)}}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+<div class="brand">My Japan Phrasebook · by mamoru</div>
+<h1 id="trip">Anna's Kyushu trip</h1>
+<p class="sub" id="tripsub">Day 3 · Fukuoka &amp; Arita</p>
+</header>
+
+<div class="bar">
+<label for="q" style="position:absolute;left:-9999px">Search phrases</label>
+<input id="q" type="search" placeholder="Search in English or Japanese" autocomplete="off">
+<div class="chips" id="chips" role="group" aria-label="Categories"></div>
+</div>
+
+<div id="sos" class="sos" hidden><b>119</b> ambulance &amp; fire · <b>110</b> police</div>
+<div class="list" id="list"></div>
+
+<section class="box">
+<h2>Need a new phrase?</h2>
+<p>Tell Hiroko what you want to say. She'll add it to your app, usually within 30 minutes (9am–6pm Japan time).</p>
+<label for="req">What do you want to say?</label>
+<textarea id="req" rows="3" placeholder="e.g. Can I bring my dog inside?"></textarea>
+<div class="row"><button class="btn" id="copyReq">Copy my request</button></div>
+<p class="note">Then paste it to Hiroko on WhatsApp or email: mamorufukuoka1@gmail.com</p>
+<div class="msg" id="reqMsg" aria-live="polite"></div>
+</section>
+
+<section class="box" id="editor" hidden>
+<h2>Edit phrases (for Hiroko)</h2>
+<p>Changes are saved on this phone only. Use Copy all to make a version for another traveler.</p>
+<label for="tName">Trip name</label><input id="tName">
+<label for="tSub">Trip details</label><input id="tSub">
+<label for="fCat">Category</label><select id="fCat"></select>
+<label for="fEn">English</label><input id="fEn" placeholder="Is there a vegetarian option?">
+<label for="fJp">Japanese</label><input id="fJp" placeholder="ベジタリアン向けのメニューはありますか？">
+<label for="fRo">Reading (romaji)</label><input id="fRo" placeholder="Bejitarian muke no menyū wa arimasu ka?">
+<label for="fYo">Reading for audio (hiragana, optional)</label><input id="fYo" placeholder="ベジタリアン むけの メニューは ありますか？">
+<div class="row"><button class="btn" id="save">Add phrase</button><button class="btn ghost" id="cancel" hidden>Cancel</button></div>
+<label for="io">All phrases (JSON)</label>
+<textarea id="io" rows="4" placeholder="Paste a saved set here to load it"></textarea>
+<div class="row"><button class="btn ghost small" id="copyAll">Copy all</button><button class="btn ghost small" id="load">Load pasted set</button><button class="btn ghost small" id="reset">Back to sample</button></div>
+<div class="msg" id="edMsg" aria-live="polite"></div>
+</section>
+
+<p class="foot">Sample trip for a demo traveler · phrases checked by a native speaker<br><button class="btn ghost small" id="toggleEdit" style="margin-top:12px">For Hiroko: edit phrases</button></p>
+</div>
+
+<div class="show" id="show" role="dialog" aria-modal="true" aria-label="Show this phrase">
+<div class="top"><span style="font:700 13px Inter;color:#c4001f">Show this to staff</span><button class="btn ghost small" id="close">Close</button></div>
+<div class="big"><div class="bigjp" id="sJp" lang="ja"></div><div class="bigro" id="sRo"></div><div class="bigen" id="sEn"></div></div>
+<div class="ctl"><button class="btn" id="play">▶ Play</button><button class="btn ghost" id="slow">Play slowly</button></div>
+<div class="ctl" style="margin-top:12px"><label for="voice" style="position:absolute;left:-9999px">Voice</label><select id="voice" style="max-width:320px" hidden></select></div>
+<div class="msg" id="sMsg" aria-live="polite"></div>
+<p class="msg" style="font-size:13px">For a more natural voice on iPhone, download a Japanese voice (Enhanced or Premium) in Settings › Accessibility › Spoken Content › Voices.</p>
+</div>
+
+<script>
+{
+const CATS=["Saved","Essentials","Food","Salon","Getting around","Shopping","Emergency"];
+const SAMPLE={trip:"Anna's Kyushu trip",sub:"Day 3 · Fukuoka & Arita",phrases:[
+["Essentials","Hello","こんにちは","Konnichiwa"],
+["Essentials","Thank you very much","ありがとうございます","Arigatō gozaimasu"],
+["Essentials","Excuse me","すみません","Sumimasen"],
+["Essentials","I don't speak Japanese","日本語が話せません","Nihongo ga hanasemasen","にほんごが はなせません"],
+["Essentials","Could you write it down, please?","書いていただけますか？","Kaite itadakemasu ka?","かいて いただけますか？"],
+["Essentials","Where is the restroom?","トイレはどこですか？","Toire wa doko desu ka?","トイレは どこですか？"],
+["Food","I'm allergic to shrimp and crab","エビとカニのアレルギーがあります","Ebi to kani no arerugī ga arimasu"],
+["Food","Does this contain shrimp or crab?","これにエビやカニは入っていますか？","Kore ni ebi ya kani wa haitte imasu ka?","これに エビや カニは はいっていますか？"],
+["Food","Two people, please","2人です","Futari desu","ふたりです"],
+["Food","What do you recommend?","おすすめは何ですか？","Osusume wa nan desu ka?","おすすめは なんですか？"],
+["Food","Not spicy, please","辛くしないでください","Karaku shinaide kudasai","からく しないでください"],
+["Food","The check, please","お会計お願いします","Okaikei onegai shimasu","おかいけい おねがいします"],
+["Salon","Just a trim, please","毛先だけ整えてください","Kesaki dake totonoete kudasai","けさきだけ ととのえてください"],
+["Salon","Like this photo, please","この写真のようにしてください","Kono shashin no yō ni shite kudasai","この しゃしんの ように してください"],
+["Salon","Please don't cut it too short","短くしすぎないでください","Mijikaku shisuginaide kudasai","みじかく しすぎないでください"],
+["Salon","The water is too hot","お湯が熱いです","Oyu ga atsui desu","おゆが あついです"],
+["Getting around","Please take me to this hotel","このホテルまでお願いします","Kono hoteru made onegai shimasu","この ホテルまで おねがいします"],
+["Getting around","Does this train go to Hakata?","この電車は博多に行きますか？","Kono densha wa Hakata ni ikimasu ka?","この でんしゃは はかたに いきますか？"],
+["Getting around","Which platform for Arita?","有田行きは何番線ですか？","Arita-yuki wa nanbansen desu ka?","ありたゆきは なんばんせんですか？"],
+["Getting around","Please stop here","ここで止めてください","Koko de tomete kudasai","ここで とめてください"],
+["Shopping","Is it cash only?","現金のみですか？","Genkin nomi desu ka?","げんきんのみですか？"],
+["Shopping","Can I pay by card?","カードで払えますか？","Kādo de haraemasu ka?","カードで はらえますか？"],
+["Shopping","Tax-free, please","免税でお願いします","Menzei de onegai shimasu","めんぜいで おねがいします"],
+["Shopping","Can you ship this overseas?","海外に発送できますか？","Kaigai ni hassō dekimasu ka?","かいがいに はっそう できますか？"],
+["Emergency","Please call an ambulance","救急車を呼んでください","Kyūkyūsha o yonde kudasai","きゅうきゅうしゃを よんでください"],
+["Emergency","I don't feel well","気分が悪いです","Kibun ga warui desu","きぶんが わるいです"],
+["Emergency","I lost my wallet","財布をなくしました","Saifu o nakushimashita","さいふを なくしました"],
+["Emergency","Please call this number","この番号に電話してください","Kono bangō ni denwa shite kudasai","この ばんごうに でんわ してください"]
+].map((p,i)=>({id:"s"+i,cat:p[0],en:p[1],jp:p[2],ro:p[3],yo:p[4]||""}))};
+
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let data=store.get("pj-data")||structuredClone(SAMPLE);
+let favs=new Set(store.get("pj-favs")||[]);
+let cat=store.get("pj-cat")||"Essentials";
+let editing=null,editMode=false,current=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const save=()=>store.set("pj-data",data);
+
+function renderHead(){$("trip").textContent=data.trip;$("tripsub").textContent=data.sub;$("tName").value=data.trip;$("tSub").value=data.sub}
+function renderChips(){
+  $("chips").innerHTML=CATS.map(c=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${c===cat}">${c==="Saved"?"★ Saved":esc(c)}</button>`).join("");
+  $("fCat").innerHTML=CATS.filter(c=>c!=="Saved").map(c=>`<option>${esc(c)}</option>`).join("");
+}
+function renderList(){
+  const q=$("q").value.trim().toLowerCase();
+  let items=data.phrases.filter(p=>q?(p.en+p.jp+p.ro).toLowerCase().includes(q):cat==="Saved"?favs.has(p.id):p.cat===cat);
+  $("sos").hidden=!(cat==="Emergency"&&!q);
+  if(!items.length){$("list").innerHTML=`<div class="empty">${cat==="Saved"&&!q?"Tap ☆ on any phrase to keep it here.":"No phrases found. Ask Hiroko to add one below."}</div>`;return}
+  $("list").innerHTML=items.map(p=>`<div>
+    <div class="card" role="button" tabindex="0" data-id="${esc(p.id)}">
+      <div class="t"><div class="en">${esc(p.en)}</div><div class="jp" lang="ja">${esc(p.jp)}</div><div class="ro">${esc(p.ro)}</div></div>
+      <button class="star" data-star="${esc(p.id)}" aria-pressed="${favs.has(p.id)}" aria-label="Save phrase">${favs.has(p.id)?"★":"☆"}</button>
+    </div>
+    ${editMode?`<div class="edits"><button class="btn ghost small" data-edit="${esc(p.id)}">Edit</button><button class="btn ghost small" data-del="${esc(p.id)}">Delete</button></div>`:""}
+  </div>`).join("");
+}
+function render(){renderHead();renderChips();renderList()}
+
+$("chips").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;cat=b.dataset.c;store.set("pj-cat",cat);$("q").value="";renderChips();renderList()});
+$("q").addEventListener("input",renderList);
+$("list").addEventListener("click",e=>{
+  const s=e.target.closest("[data-star]");
+  if(s){const id=s.dataset.star;favs.has(id)?favs.delete(id):favs.add(id);store.set("pj-favs",[...favs]);renderList();return}
+  const ed=e.target.closest("[data-edit]");if(ed){startEdit(ed.dataset.edit);return}
+  const dl=e.target.closest("[data-del]");if(dl){data.phrases=data.phrases.filter(p=>p.id!==dl.dataset.del);save();renderList();$("edMsg").textContent="Phrase deleted.";return}
+  const c=e.target.closest(".card");if(c)openShow(c.dataset.id);
+});
+$("list").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("card")){e.preventDefault();openShow(e.target.dataset.id)}});
+
+function openShow(id){current=data.phrases.find(p=>p.id===id);if(!current)return;fillVoices();$("sJp").textContent=current.jp;$("sRo").textContent=current.ro;$("sEn").textContent=current.en;$("sMsg").textContent="";$("show").classList.add("on");$("close").focus()}
+function closeShow(){$("show").classList.remove("on");try{speechSynthesis.cancel()}catch(e){}}
+$("close").addEventListener("click",closeShow);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("show").classList.contains("on"))closeShow()});
+const RANK=["premium","enhanced","natural","neural","siri","nanami","keita","kyoko","o-ren","otoya","hattori","google"];
+function jaVoices(){try{return speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().replace("_","-").startsWith("ja"))}catch(e){return[]}}
+function score(v){const n=(v.name||"").toLowerCase();const i=RANK.findIndex(k=>n.includes(k));return (i<0?99:i)+(v.localService?0:-0.5)}
+function bestVoice(){const vs=jaVoices();const pick=store.get("pj-voice");return vs.find(v=>v.name===pick)||vs.sort((a,b)=>score(a)-score(b))[0]}
+function fillVoices(){const vs=jaVoices().sort((a,b)=>score(a)-score(b));const sel=$("voice");if(!vs.length){sel.hidden=true;return}sel.hidden=false;const cur=bestVoice();sel.innerHTML=vs.map(v=>`<option ${cur&&v.name===cur.name?"selected":""}>${esc(v.name)}</option>`).join("")}
+try{speechSynthesis.onvoiceschanged=fillVoices}catch(e){}
+function speak(rate){
+  try{
+    if(!("speechSynthesis" in window))throw 0;
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(current.yo||current.jp);u.lang="ja-JP";u.rate=rate;u.pitch=1;
+    const v=bestVoice();if(v)u.voice=v;
+    speechSynthesis.speak(u);$("sMsg").textContent=v?"":"If you hear no sound, turn up the volume or just show the screen.";
+  }catch(e){$("sMsg").textContent="Audio isn't available on this phone. Just show the screen."}
+}
+$("voice").addEventListener("change",e=>store.set("pj-voice",e.target.value));
+$("play").addEventListener("click",()=>speak(.9));
+$("slow").addEventListener("click",()=>speak(.65));
+
+$("copyReq").addEventListener("click",async()=>{
+  const t=$("req").value.trim();if(!t){$("reqMsg").textContent="Type what you want to say first.";return}
+  const msg=`Hi Hiroko! New phrase for ${data.trip}: "${t}"`;
+  try{await navigator.clipboard.writeText(msg);$("reqMsg").textContent="Copied. Paste it to Hiroko."}catch(e){$("reqMsg").textContent="Couldn't copy. Please send this: "+msg}
+});
+
+$("toggleEdit").addEventListener("click",()=>{editMode=!editMode;$("editor").hidden=!editMode;$("toggleEdit").textContent=editMode?"Close editor":"For Hiroko: edit phrases";renderList();if(editMode)$("editor").scrollIntoView({behavior:"smooth"})});
+$("tName").addEventListener("input",e=>{data.trip=e.target.value||"My Kyushu trip";save();renderHead()});
+$("tSub").addEventListener("input",e=>{data.sub=e.target.value;save();$("tripsub").textContent=data.sub});
+function startEdit(id){const p=data.phrases.find(x=>x.id===id);if(!p)return;editing=id;$("fCat").value=p.cat;$("fEn").value=p.en;$("fJp").value=p.jp;$("fRo").value=p.ro;$("fYo").value=p.yo||"";$("save").textContent="Save changes";$("cancel").hidden=false;$("fEn").focus()}
+function clearForm(){editing=null;$("fEn").value=$("fJp").value=$("fRo").value=$("fYo").value="";$("save").textContent="Add phrase";$("cancel").hidden=true}
+$("cancel").addEventListener("click",clearForm);
+$("save").addEventListener("click",()=>{
+  const p={cat:$("fCat").value,en:$("fEn").value.trim(),jp:$("fJp").value.trim(),ro:$("fRo").value.trim(),yo:$("fYo").value.trim()};
+  if(!p.en||!p.jp){$("edMsg").textContent="English and Japanese are both needed.";return}
+  if(editing){Object.assign(data.phrases.find(x=>x.id===editing),p);$("edMsg").textContent="Saved."}
+  else{data.phrases.push({id:"u"+Date.now(),...p});$("edMsg").textContent="Added to "+p.cat+".";cat=p.cat}
+  save();clearForm();render();
+});
+$("copyAll").addEventListener("click",async()=>{const t=JSON.stringify(data);$("io").value=t;try{await navigator.clipboard.writeText(t);$("edMsg").textContent="Copied all phrases."}catch(e){$("edMsg").textContent="Select the text in the box and copy it."}});
+$("load").addEventListener("click",()=>{try{const d=JSON.parse($("io").value);if(!Array.isArray(d.phrases))throw 0;data={trip:String(d.trip||"My Kyushu trip"),sub:String(d.sub||""),phrases:d.phrases.filter(p=>p&&p.en&&p.jp).map((p,i)=>({id:String(p.id||"i"+i),cat:CATS.includes(p.cat)?p.cat:"Essentials",en:String(p.en),jp:String(p.jp),ro:String(p.ro||""),yo:String(p.yo||"")}))};save();render();$("edMsg").textContent="Loaded "+data.phrases.length+" phrases."}catch(e){$("edMsg").textContent="That doesn't look like a saved set."}});
+$("reset").addEventListener("click",()=>{data=structuredClone(SAMPLE);save();render();$("edMsg").textContent="Back to the sample trip."});
+
+try{speechSynthesis.getVoices()}catch(e){}
+render();
+}
+</script>
+</body>
+</html>
