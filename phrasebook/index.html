@@ -137,7 +137,6 @@ label{display:block;font-size:14px;font-weight:600;margin:10px 0 6px}
 <div class="bar"><span id="sLabel" style="font:700 13px Inter;color:#c4001f">Show this to staff</span><button class="btn ghost small" id="close">Close</button></div>
 <div class="big"><div class="bigjp" id="sJp" lang="ja"></div><div class="bigro" id="sRo"></div><div class="bigen" id="sEn"></div></div>
 <div class="ctl"><button class="btn" id="play">▶ Play</button><button class="btn ghost" id="slow">Slowly</button></div>
-<select class="vsel" id="voice" aria-label="Voice" hidden></select>
 <div class="msg" id="sMsg" aria-live="polite"></div>
 </div>
 
@@ -301,15 +300,13 @@ function find(key){
   if(k==="c"){const c=cardsList().find(x=>x.id===id);return c&&{jp:c.jp,ro:c.ro,en:c.en,say:c.say||c.jp,audio:id==="hotel"?"audio/c-hotel.mp3":id==="help"?"audio/c-help.mp3":"",label:"Show this to staff"}}
   if(k==="r"){const r=REPLY[+id];return r&&{jp:r[0],ro:"",en:r[1],say:r[0],audio:"audio/r"+id+".mp3",label:"Your reply"}}
 }
-function openShow(key){current=find(key);if(!current)return;$("sLabel").textContent=current.label;$("sJp").textContent=current.jp;$("sRo").textContent=current.ro;$("sEn").textContent=current.en;$("sMsg").textContent="";if(current.audio)$("voice").hidden=true;else fillVoices();$("show").classList.add("on");$("close").focus()}
+function openShow(key){current=find(key);if(!current)return;$("sLabel").textContent=current.label;$("sJp").textContent=current.jp;$("sRo").textContent=current.ro;$("sEn").textContent=current.en;$("sMsg").textContent="";$("show").classList.add("on");$("close").focus()}
 function closeShow(){$("show").classList.remove("on");try{speechSynthesis.cancel()}catch(e){}if(player){player.pause();player=null}}
 
-const RANK=["premium","enhanced","natural","neural","siri","nanami","keita","kyoko","o-ren","otoya","hattori","google"];
+const RANK=["kyoko","o-ren","otoya","hattori","nanami","keita","google","premium","enhanced","natural","neural","siri"];
 function jaVoices(){try{return speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().replace("_","-").startsWith("ja"))}catch(e){return[]}}
 function score(v){const n=(v.name||"").toLowerCase();const i=RANK.findIndex(k=>n.includes(k));return(i<0?99:i)+(v.localService?0:-.5)}
-function bestVoice(){const vs=jaVoices();const pick=store.get("pjb-voice");return vs.find(v=>v.name===pick)||vs.sort((a,b)=>score(a)-score(b))[0]}
-function fillVoices(){const vs=jaVoices().sort((a,b)=>score(a)-score(b));const s=$("voice");if(vs.length<2){s.hidden=true;return}s.hidden=false;const cur=bestVoice();s.innerHTML=vs.map(v=>`<option ${cur&&v.name===cur.name?"selected":""}>${esc(v.name)}</option>`).join("")}
-try{speechSynthesis.onvoiceschanged=fillVoices}catch(e){}
+function bestVoice(){return jaVoices().sort((a,b)=>score(a)-score(b))[0]}
 let player=null;
 function tts(rate){
   try{if(!("speechSynthesis" in window))throw 0;speechSynthesis.cancel();
@@ -341,7 +338,6 @@ $("reply").innerHTML=REPLY.map((r,i)=>`<button class="rb" data-r="${i}"><b lang=
 $("reply").addEventListener("click",e=>{const b=e.target.closest("[data-r]");if(b)openShow("r:"+b.dataset.r)});
 $("close").addEventListener("click",closeShow);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("show").classList.contains("on"))closeShow()});
-$("voice").addEventListener("change",e=>store.set("pjb-voice",e.target.value));
 $("play").addEventListener("click",()=>speak(false));
 $("slow").addEventListener("click",()=>speak(true));
 
