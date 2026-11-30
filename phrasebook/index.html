@@ -8,10 +8,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a friend's cheat sheet you can hand to a shop clerk — calm, fast, impossible to get lost in
-   IDEA: a wallet of cards: things to Say, things you'll Hear, and your own cards (hotel, allergy)
+   IDEA: a wallet of cards: things to Say and things you'll Hear
    PICTURE: the cards themselves; any card turns the whole phone into a big sign for staff
    COLOUR and TYPE: white, ink, mamoru red #E4002B; Archivo headings, Inter body, Noto Sans JP for Japanese
-   LAYOUT: one phone column, three tabs on top, a reply bar (Yes / No / One moment) always at the bottom */
+   LAYOUT: one phone column, two tabs on top, a reply bar (Yes / No / One moment) always at the bottom */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#111,#f4f4f4);--mute:light-dark(#555,#b5b5b5);--line:light-dark(#e3e3e3,#2d2d2d);--card:light-dark(#fff,#1a1a1a);--soft:light-dark(#f5f5f5,#202020);--red:#E4002B;--redink:light-dark(#c4001f,#ff5a6e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -22,7 +22,7 @@ header{padding:18px 0 8px}
 h1{font:800 28px/1.05 Archivo,sans-serif;margin:6px 0 2px}
 .sub{color:var(--mute);font-size:15px;margin:0}
 .top{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line)}
-.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--soft);border-radius:14px;padding:4px;gap:4px}
+.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--soft);border-radius:14px;padding:4px;gap:4px}
 .tab{border:0;background:none;color:var(--ink);font:700 15px Inter,sans-serif;padding:10px 6px;border-radius:10px;min-height:44px;cursor:pointer}
 .tab[aria-selected=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 input,textarea,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px 14px;width:100%}
@@ -84,7 +84,6 @@ label{display:block;font-size:14px;font-weight:600;margin:10px 0 6px}
 <div class="tabs" role="tablist" aria-label="Sections">
 <button class="tab" role="tab" id="t-say" aria-selected="true">Say</button>
 <button class="tab" role="tab" id="t-hear" aria-selected="false">Hear</button>
-<button class="tab" role="tab" id="t-cards" aria-selected="false">My cards</button>
 </div>
 <div id="sayTools">
 <label for="q" style="position:absolute;left:-9999px">Search phrases</label>
@@ -110,11 +109,6 @@ label{display:block;font-size:14px;font-weight:600;margin:10px 0 6px}
 <p>Saved on this phone only. Use Copy all to make a set for another traveler.</p>
 <label for="tName">Trip name</label><input id="tName">
 <label for="tSub">Trip details</label><input id="tSub">
-<label for="cHotel">Hotel name (Japanese)</label><input id="cHotel">
-<label for="cAddr">Hotel address (Japanese)</label><input id="cAddr">
-<label for="cAllJp">Allergy card (Japanese)</label><textarea id="cAllJp" rows="3"></textarea>
-<label for="cAllEn">Allergy card (English)</label><input id="cAllEn">
-<label for="cCall">Phone number for staff to call</label><input id="cCall">
 <h2 style="margin-top:18px">Add a phrase</h2>
 <label for="fCat">Category</label><select id="fCat"></select>
 <label for="fEn">English</label><input id="fEn" placeholder="Is there a vegetarian option?">
@@ -244,18 +238,14 @@ const HEAR=[
 ["ありがとうございました","Arigatō gozaimashita","Thank you for coming","A small nod back is polite."]
 ];
 const SAMPLE={trip:"Anna's Kyushu trip",sub:"Fukuoka & Arita · made by Hiroko",
- cards:{hotel:"（ホテル名をここに入れます）",addr:"（ホテルの住所をここに入れます）",
- allJp:"私はエビとカニのアレルギーがあります。\n少しでも食べられません。\n料理に入っていないか確認してください。",
- allEn:"I'm allergic to shrimp and crab, even small amounts. Please check the dish.",call:""},
  phrases:P.map((p,i)=>({id:"s"+i,cat:p[0],en:p[1],jp:p[2],ro:p[3],yo:p[4]||""}))};
 const AUDIO_JP=Object.fromEntries(P.map((p,i)=>["s"+i,p[2]]));
 const REPLY=[["はい","Yes"],["いいえ","No"],["大丈夫です","I'm fine"],["ちょっと待ってください","One moment"]];
 
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let data=store.get("pjb-data")||structuredClone(SAMPLE);
-if(!data.cards)data.cards=structuredClone(SAMPLE.cards);
 let favs=new Set(store.get("pjb-favs")||[]);
-let tab=store.get("pjb-tab")||"say", cat=store.get("pjb-cat")||"Essentials";
+let tab=store.get("pjb-tab")==="hear"?"hear":"say", cat=store.get("pjb-cat")||"Essentials";
 let editing=null,editMode=false,current=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -264,7 +254,7 @@ const card=(o,id,extra="")=>`<div><div class="card" role="button" tabindex="0" d
 <div class="t"><div class="en">${esc(o.en)}</div><div class="jp" lang="ja">${esc(o.jp)}</div><div class="ro">${esc(o.ro)}</div>${o.tip?`<div class="tip">${esc(o.tip)}</div>`:""}</div>${extra}</div></div>`;
 
 function head(){$("trip").textContent=data.trip;$("tripsub").textContent=data.sub}
-function renderTabs(){for(const t of ["say","hear","cards"])$("t-"+t).setAttribute("aria-selected",t===tab);$("sayTools").hidden=tab!=="say"}
+function renderTabs(){for(const t of ["say","hear"])$("t-"+t).setAttribute("aria-selected",t===tab);$("sayTools").hidden=tab!=="say"}
 function chips(){$("chips").innerHTML=CATS.map(c=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${c===cat}">${c==="Saved"?"★ Saved":esc(c)}</button>`).join("");$("fCat").innerHTML=CATS.slice(1).map(c=>`<option>${esc(c)}</option>`).join("")}
 function pool(){
   const q=$("q").value.trim().toLowerCase();
@@ -274,7 +264,6 @@ function pool(){
 function renderSay(){
   const q=$("q").value.trim(), items=pool();
   let h=(cat==="Emergency"&&!q)?`<div class="sos"><b>119</b> ambulance &amp; fire · <b>110</b> police</div>`:"";
-  if(cat==="Allergies & diet"&&!q)h+=`<div class="note">Tip: your full allergy card is in <b>My cards</b>. Show it before you order.</div>`;
   if(!items.length)h+=`<div class="empty">${cat==="Saved"&&!q?"Tap ☆ on any phrase to keep it here.":"No phrase found. Ask Hiroko to add it below."}</div>`;
   else h+=`<div class="list">${items.map(p=>card(p,"p:"+p.id,`<button class="icon" data-star="${esc(p.id)}" aria-pressed="${favs.has(p.id)}" aria-label="Save phrase">${favs.has(p.id)?"★":"☆"}</button>`)+(editMode?`<div class="edits"><button class="btn ghost small" data-edit="${esc(p.id)}">Edit</button><button class="btn ghost small" data-del="${esc(p.id)}">Delete</button></div>`:"")).join("")}</div>`;
   $("panel").innerHTML=h;
@@ -282,22 +271,12 @@ function renderSay(){
 function renderHear(){
   $("panel").innerHTML=`<div class="note">Things staff often say to you, and what they mean. Tap one to hear it.</div><div class="list">${HEAR.map((x,i)=>card({jp:x[0],ro:x[1],en:x[2],tip:x[3]},"h:"+i)).join("")}</div>`;
 }
-function cardsList(){const c=data.cards;return[
- {id:"hotel",en:"My hotel · show to a taxi driver",jp:"ここまでお願いします\n"+c.hotel+"\n"+c.addr,ro:"Koko made onegai shimasu (Please take me here)",say:"ここまでお願いします"},
- {id:"allergy",en:"My allergy card · show before ordering",jp:c.allJp,ro:c.allEn},
- ...(c.call?[{id:"call",en:"Please call this number for me",jp:"この番号に電話してください\n"+c.call,ro:"Kono bangō ni denwa shite kudasai"}]:[]),
- {id:"help",en:"I need help · show to anyone",jp:"日本語が話せません。\n助けていただけますか？",ro:"Nihongo ga hanasemasen. Tasukete itadakemasu ka?",say:"日本語が話せません。助けていただけますか？"}
-]}
-function renderCards(){
-  $("panel").innerHTML=`<div class="note">Your own cards, prepared by Hiroko for this trip. Tap a card to show it full screen.</div><div class="list">${cardsList().map(c=>card(c,"c:"+c.id)).join("")}</div>`;
-}
-function render(){head();renderTabs();chips();({say:renderSay,hear:renderHear,cards:renderCards})[tab]();fillEditor()}
+function render(){head();renderTabs();chips();(tab==="hear"?renderHear:renderSay)();fillEditor()}
 
 function find(key){
   const [k,id]=key.split(/:(.*)/s);
   if(k==="p"){const p=data.phrases.find(x=>x.id===id);if(!p)return;const rec=AUDIO_JP[p.id]===p.jp?"audio/p"+p.id.slice(1)+".mp3":"";return{jp:p.jp,ro:p.ro,en:p.en,say:p.yo||p.jp,audio:rec,label:"Show this to staff"}}
   if(k==="h"){const x=HEAR[+id];return x&&{jp:x[0],ro:x[1],en:x[2]+(x[3]?" · "+x[3]:""),say:x[0],audio:"audio/h"+id+".mp3",label:"You may hear this"}}
-  if(k==="c"){const c=cardsList().find(x=>x.id===id);return c&&{jp:c.jp,ro:c.ro,en:c.en,say:c.say||c.jp,audio:id==="hotel"?"audio/c-hotel.mp3":id==="help"?"audio/c-help.mp3":"",label:"Show this to staff"}}
   if(k==="r"){const r=REPLY[+id];return r&&{jp:r[0],ro:"",en:r[1],say:r[0],audio:"audio/r"+id+".mp3",label:"Your reply"}}
 }
 function openShow(key){current=find(key);if(!current)return;$("sLabel").textContent=current.label;$("sJp").textContent=current.jp;$("sRo").textContent=current.ro;$("sEn").textContent=current.en;$("sMsg").textContent="";$("show").classList.add("on");$("close").focus()}
@@ -324,7 +303,7 @@ function speak(slow){
   $("sMsg").textContent="";
 }
 
-for(const t of ["say","hear","cards"])$("t-"+t).addEventListener("click",()=>{tab=t;store.set("pjb-tab",t);render();window.scrollTo({top:0})});
+for(const t of ["say","hear"])$("t-"+t).addEventListener("click",()=>{tab=t;store.set("pjb-tab",t);render();window.scrollTo({top:0})});
 $("chips").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;cat=b.dataset.c;store.set("pjb-cat",cat);$("q").value="";chips();renderSay()});
 $("q").addEventListener("input",renderSay);
 $("panel").addEventListener("click",e=>{
@@ -344,11 +323,10 @@ $("slow").addEventListener("click",()=>speak(true));
 $("copyReq").addEventListener("click",async()=>{const t=$("req").value.trim();if(!t){$("reqMsg").textContent="Type what you want to say first.";return}
   const m=`Hi Hiroko! New phrase for ${data.trip}: "${t}"`;try{await navigator.clipboard.writeText(m);$("reqMsg").textContent="Copied. Paste it to Hiroko."}catch(e){$("reqMsg").textContent="Couldn't copy. Please send: "+m}});
 
-function fillEditor(){const c=data.cards;$("tName").value=data.trip;$("tSub").value=data.sub;$("cHotel").value=c.hotel;$("cAddr").value=c.addr;$("cAllJp").value=c.allJp;$("cAllEn").value=c.allEn;$("cCall").value=c.call}
+function fillEditor(){$("tName").value=data.trip;$("tSub").value=data.sub}
 $("toggleEdit").addEventListener("click",()=>{editMode=!editMode;$("editor").hidden=!editMode;$("toggleEdit").textContent=editMode?"Close editor":"For Hiroko: edit";if(tab==="say")renderSay();if(editMode)$("editor").scrollIntoView({behavior:"smooth"})});
-const bind=(id,fn)=>$(id).addEventListener("input",e=>{fn(e.target.value);save();head();if(tab==="cards")renderCards()});
+const bind=(id,fn)=>$(id).addEventListener("input",e=>{fn(e.target.value);save();head()});
 bind("tName",v=>data.trip=v||"My Kyushu trip");bind("tSub",v=>data.sub=v);
-bind("cHotel",v=>data.cards.hotel=v);bind("cAddr",v=>data.cards.addr=v);bind("cAllJp",v=>data.cards.allJp=v);bind("cAllEn",v=>data.cards.allEn=v);bind("cCall",v=>data.cards.call=v);
 function startEdit(id){const p=data.phrases.find(x=>x.id===id);if(!p)return;editing=id;$("fCat").value=p.cat;$("fEn").value=p.en;$("fJp").value=p.jp;$("fRo").value=p.ro;$("fYo").value=p.yo||"";$("save").textContent="Save changes";$("cancel").hidden=false;$("fEn").focus()}
 function clearForm(){editing=null;for(const f of ["fEn","fJp","fRo","fYo"])$(f).value="";$("save").textContent="Add phrase";$("cancel").hidden=true}
 $("cancel").addEventListener("click",clearForm);
@@ -358,9 +336,9 @@ $("save").addEventListener("click",()=>{const p={cat:$("fCat").value,en:$("fEn")
   save();clearForm();tab="say";render()});
 $("copyAll").addEventListener("click",async()=>{const t=JSON.stringify(data);$("io").value=t;try{await navigator.clipboard.writeText(t);$("edMsg").textContent="Copied all data."}catch(e){$("edMsg").textContent="Select the text in the box and copy it."}});
 $("load").addEventListener("click",()=>{try{const d=JSON.parse($("io").value);if(!Array.isArray(d.phrases))throw 0;
-  data={trip:String(d.trip||"My Kyushu trip"),sub:String(d.sub||""),cards:Object.assign(structuredClone(SAMPLE.cards),d.cards||{}),
+  data={trip:String(d.trip||"My Kyushu trip"),sub:String(d.sub||""),
    phrases:d.phrases.filter(p=>p&&p.en&&p.jp).map((p,i)=>({id:String(p.id||"i"+i),cat:CATS.includes(p.cat)&&p.cat!=="Saved"?p.cat:"Essentials",en:String(p.en),jp:String(p.jp),ro:String(p.ro||""),yo:String(p.yo||"")}))};
-  for(const k in data.cards)data.cards[k]=String(data.cards[k]??"");save();render();$("edMsg").textContent="Loaded "+data.phrases.length+" phrases."}catch(e){$("edMsg").textContent="That doesn't look like a saved set."}});
+  save();render();$("edMsg").textContent="Loaded "+data.phrases.length+" phrases."}catch(e){$("edMsg").textContent="That doesn't look like a saved set."}});
 $("reset").addEventListener("click",()=>{data=structuredClone(SAMPLE);save();render();$("edMsg").textContent="Back to the sample trip."});
 
 try{speechSynthesis.getVoices()}catch(e){}
