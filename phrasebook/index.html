@@ -77,7 +77,7 @@ label{display:block;font-size:14px;font-weight:600;margin:10px 0 6px}
 <header>
 <div class="brand">My Japan Phrasebook · by mamoru</div>
 <h1 id="trip">Anna's Kyushu trip</h1>
-<p class="sub" id="tripsub">Fukuoka &amp; Arita · made by Hiroko</p>
+<p class="sub" id="tripsub">Fukuoka &amp; Arita · Kyushu Local Trip</p>
 </header>
 
 <div class="top">
@@ -96,16 +96,16 @@ label{display:block;font-size:14px;font-weight:600;margin:10px 0 6px}
 
 <section class="box">
 <h2>Need a phrase that isn't here?</h2>
-<p>Tell Hiroko what you want to say. She'll add it, usually within 30 minutes (9am–6pm Japan time).</p>
+<p>Tell your local friend what you want to say. We'll add it, usually within 30 minutes (9am–6pm Japan time).</p>
 <label for="req">What do you want to say?</label>
 <textarea id="req" rows="2" placeholder="e.g. Can I bring my dog inside?"></textarea>
 <div class="row"><button class="btn" id="copyReq">Copy my request</button></div>
-<p class="note" style="margin-top:10px">Paste it to Hiroko on WhatsApp, or email contact@kyushulocaltrip.com</p>
+<p class="note" style="margin-top:10px">Send it to us on WhatsApp, or email contact@kyushulocaltrip.com</p>
 <div class="msg" id="reqMsg" aria-live="polite"></div>
 </section>
 
 <section class="box" id="editor" hidden>
-<h2>Edit (for Hiroko)</h2>
+<h2>Edit (staff only)</h2>
 <p>Saved on this phone only. Use Copy all to make a set for another traveler.</p>
 <label for="tName">Trip name</label><input id="tName">
 <label for="tSub">Trip details</label><input id="tSub">
@@ -122,7 +122,7 @@ label{display:block;font-size:14px;font-weight:600;margin:10px 0 6px}
 <div class="msg" id="edMsg" aria-live="polite"></div>
 </section>
 
-<p class="foot">Sample trip for a demo traveler<br><button class="btn ghost small" id="toggleEdit" style="margin-top:10px">For Hiroko: edit</button></p>
+<p class="foot">Sample trip for a demo traveler<br><button class="btn ghost small" id="toggleEdit" style="margin-top:10px">Staff: edit</button></p>
 </div>
 
 <nav class="reply" aria-label="Quick replies"><div class="in" id="reply"></div></nav>
@@ -237,7 +237,7 @@ const HEAR=[
 ["靴を脱いでください","Kutsu o nuide kudasai","Please take off your shoes","Look for slippers by the entrance."],
 ["ありがとうございました","Arigatō gozaimashita","Thank you for coming","A small nod back is polite."]
 ];
-const SAMPLE={trip:"Anna's Kyushu trip",sub:"Fukuoka & Arita · made by Hiroko",
+const SAMPLE={trip:"Anna's Kyushu trip",sub:"Fukuoka & Arita · Kyushu Local Trip",
  phrases:P.map((p,i)=>({id:"s"+i,cat:p[0],en:p[1],jp:p[2],ro:p[3],yo:p[4]||""}))};
 const AUDIO_JP=Object.fromEntries(P.map((p,i)=>["s"+i,p[2]]));
 const REPLY=[["はい","Yes"],["いいえ","No"],["大丈夫です","I'm fine"],["ちょっと待ってください","One moment"]];
@@ -264,7 +264,7 @@ function pool(){
 function renderSay(){
   const q=$("q").value.trim(), items=pool();
   let h=(cat==="Emergency"&&!q)?`<div class="sos"><b>119</b> ambulance &amp; fire · <b>110</b> police</div>`:"";
-  if(!items.length)h+=`<div class="empty">${cat==="Saved"&&!q?"Tap ☆ on any phrase to keep it here.":"No phrase found. Ask Hiroko to add it below."}</div>`;
+  if(!items.length)h+=`<div class="empty">${cat==="Saved"&&!q?"Tap ☆ on any phrase to keep it here.":"No phrase found. Ask us to add it below."}</div>`;
   else h+=`<div class="list">${items.map(p=>card(p,"p:"+p.id,`<button class="icon" data-star="${esc(p.id)}" aria-pressed="${favs.has(p.id)}" aria-label="Save phrase">${favs.has(p.id)?"★":"☆"}</button>`)+(editMode?`<div class="edits"><button class="btn ghost small" data-edit="${esc(p.id)}">Edit</button><button class="btn ghost small" data-del="${esc(p.id)}">Delete</button></div>`:"")).join("")}</div>`;
   $("panel").innerHTML=h;
 }
@@ -321,10 +321,10 @@ $("play").addEventListener("click",()=>speak(false));
 $("slow").addEventListener("click",()=>speak(true));
 
 $("copyReq").addEventListener("click",async()=>{const t=$("req").value.trim();if(!t){$("reqMsg").textContent="Type what you want to say first.";return}
-  const m=`Hi Hiroko! New phrase for ${data.trip}: "${t}"`;try{await navigator.clipboard.writeText(m);$("reqMsg").textContent="Copied. Paste it to Hiroko."}catch(e){$("reqMsg").textContent="Couldn't copy. Please send: "+m}});
+  const m=`Hi! New phrase request for ${data.trip}: "${t}"`;try{await navigator.clipboard.writeText(m);$("reqMsg").textContent="Copied. Send it to us."}catch(e){$("reqMsg").textContent="Couldn't copy. Please send: "+m}});
 
 function fillEditor(){$("tName").value=data.trip;$("tSub").value=data.sub}
-$("toggleEdit").addEventListener("click",()=>{editMode=!editMode;$("editor").hidden=!editMode;$("toggleEdit").textContent=editMode?"Close editor":"For Hiroko: edit";if(tab==="say")renderSay();if(editMode)$("editor").scrollIntoView({behavior:"smooth"})});
+$("toggleEdit").addEventListener("click",()=>{editMode=!editMode;$("editor").hidden=!editMode;$("toggleEdit").textContent=editMode?"Close editor":"Staff: edit";if(tab==="say")renderSay();if(editMode)$("editor").scrollIntoView({behavior:"smooth"})});
 const bind=(id,fn)=>$(id).addEventListener("input",e=>{fn(e.target.value);save();head()});
 bind("tName",v=>data.trip=v||"My Kyushu trip");bind("tSub",v=>data.sub=v);
 function startEdit(id){const p=data.phrases.find(x=>x.id===id);if(!p)return;editing=id;$("fCat").value=p.cat;$("fEn").value=p.en;$("fJp").value=p.jp;$("fRo").value=p.ro;$("fYo").value=p.yo||"";$("save").textContent="Save changes";$("cancel").hidden=false;$("fEn").focus()}
