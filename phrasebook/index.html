@@ -73,11 +73,23 @@ label{display:block;font-size:14px;font-weight:600;margin:10px 0 6px}
 </style>
 </head>
 <body>
-<div class="app">
+<div class="app" id="lock" hidden>
+<header><div class="brand">My Japan Phrasebook · by mamoru</div><h1>Enter your access code</h1>
+<p class="sub">This phrasebook is for travelers who bought it. Open the link we sent you, or type your code below.</p></header>
+<section class="box">
+<label for="code">Access code</label><input id="code" autocomplete="off" autocapitalize="none" spellcheck="false">
+<div class="row"><button class="btn" id="unlock">Open my phrasebook</button></div>
+<div class="msg" id="lockMsg" aria-live="polite"></div>
+</section>
+<section class="box"><h2>Don't have one yet?</h2><p>Get your own phrasebook for your Kyushu trip.</p>
+<div class="row"><a class="btn" style="text-decoration:none" href="https://buy.stripe.com/4gM5kweAG24Wb473aO6sw03">Get My Japan Phrasebook · ¥4,500</a></div>
+<p class="note" style="margin-top:12px">Lost your link? Email contact@kyushulocaltrip.com</p></section>
+</div>
+<div class="app" id="app" hidden>
 <header>
 <div class="brand">My Japan Phrasebook · by mamoru</div>
-<h1 id="trip">Anna's Kyushu trip</h1>
-<p class="sub" id="tripsub">Fukuoka &amp; Arita · Kyushu Local Trip</p>
+<h1 id="trip">My Japan Phrasebook</h1>
+<p class="sub" id="tripsub">Kyushu Local Trip</p>
 </header>
 
 <div class="top">
@@ -106,7 +118,7 @@ label{display:block;font-size:14px;font-weight:600;margin:10px 0 6px}
 
 <section class="box" id="editor" hidden>
 <h2>Edit (staff only)</h2>
-<p>Saved on this phone only. Use Copy all to make a set for another traveler.</p>
+<p>Edits here are not saved. When you finish, press Copy all and send the text to Claude to publish it.</p>
 <label for="tName">Trip name</label><input id="tName">
 <label for="tSub">Trip details</label><input id="tSub">
 <h2 style="margin-top:18px">Add a phrase</h2>
@@ -118,14 +130,14 @@ label{display:block;font-size:14px;font-weight:600;margin:10px 0 6px}
 <div class="row"><button class="btn" id="save">Add phrase</button><button class="btn ghost" id="cancel" hidden>Cancel</button></div>
 <label for="io">All data (JSON)</label>
 <textarea id="io" rows="3" placeholder="Paste a saved set here to load it"></textarea>
-<div class="row"><button class="btn ghost small" id="copyAll">Copy all</button><button class="btn ghost small" id="load">Load pasted set</button><button class="btn ghost small" id="reset">Back to sample</button></div>
+<div class="row"><button class="btn ghost small" id="copyAll">Copy all</button><button class="btn ghost small" id="load">Load pasted set</button><button class="btn ghost small" id="reset">Undo my edits</button></div>
 <div class="msg" id="edMsg" aria-live="polite"></div>
 </section>
 
-<p class="foot">Sample trip for a demo traveler<br><button class="btn ghost small" id="toggleEdit" style="margin-top:10px">Staff: edit</button></p>
+<p class="foot">Kyushu Local Trip by mamoru<br><button class="btn ghost small" id="toggleEdit" style="margin-top:10px" hidden>Staff: edit</button></p>
 </div>
 
-<nav class="reply" aria-label="Quick replies"><div class="in" id="reply"></div></nav>
+<nav class="reply" id="replyNav" hidden aria-label="Quick replies"><div class="in" id="reply"></div></nav>
 
 <div class="show" id="show" role="dialog" aria-modal="true" aria-label="Show this to staff">
 <div class="bar"><span id="sLabel" style="font:700 13px Inter;color:#c4001f">Show this to staff</span><button class="btn ghost small" id="close">Close</button></div>
@@ -137,119 +149,16 @@ label{display:block;font-size:14px;font-weight:600;margin:10px 0 6px}
 <script>
 {
 const CATS=["Saved","Essentials","Restaurant","Allergies & diet","Salon & beauty","Getting around","Shopping & cash","Hotel & onsen","Emergency"];
-const P=[
-["Essentials","Hello","こんにちは","Konnichiwa"],
-["Essentials","Thank you very much","ありがとうございます","Arigatō gozaimasu"],
-["Essentials","Excuse me (to get attention)","すみません","Sumimasen"],
-["Essentials","Sorry","ごめんなさい","Gomen nasai"],
-["Essentials","I don't speak Japanese","日本語が話せません","Nihongo ga hanasemasen"],
-["Essentials","Could you speak slowly, please?","ゆっくり話してください","Yukkuri hanashite kudasai"],
-["Essentials","Could you write it down, please?","書いていただけますか？","Kaite itadakemasu ka?"],
-["Essentials","Could you show me on the map?","地図で教えてください","Chizu de oshiete kudasai"],
-["Essentials","Where is the restroom?","トイレはどこですか？","Toire wa doko desu ka?"],
-["Essentials","How much is this?","これはいくらですか？","Kore wa ikura desu ka?"],
-["Essentials","Can I take a photo?","写真を撮ってもいいですか？","Shashin o totte mo ii desu ka?"],
-["Essentials","Is there free Wi-Fi?","無料のWi-Fiはありますか？","Muryō no wai-fai wa arimasu ka?","むりょうのワイファイはありますか？"],
-["Restaurant","Two people, please","2人です","Futari desu","ふたりです"],
-["Restaurant","Can we get a table now?","今、入れますか？","Ima, hairemasu ka?"],
-["Restaurant","How long is the wait?","どのくらい待ちますか？","Dono kurai machimasu ka?"],
-["Restaurant","Do you have an English menu?","英語のメニューはありますか？","Eigo no menyū wa arimasu ka?"],
-["Restaurant","What do you recommend?","おすすめは何ですか？","Osusume wa nan desu ka?"],
-["Restaurant","This one, please","これをお願いします","Kore o onegai shimasu"],
-["Restaurant","The same, please","同じものをお願いします","Onaji mono o onegai shimasu"],
-["Restaurant","Water, please","お水をください","Omizu o kudasai"],
-["Restaurant","Not spicy, please","辛くしないでください","Karaku shinaide kudasai","からくしないでください"],
-["Restaurant","Takeaway, please","持ち帰りでお願いします","Mochikaeri de onegai shimasu"],
-["Restaurant","It was delicious!","とても美味しかったです","Totemo oishikatta desu"],
-["Restaurant","The check, please","お会計お願いします","Okaikei onegai shimasu"],
-["Restaurant","Can we pay separately?","別々に払えますか？","Betsubetsu ni haraemasu ka?"],
-["Allergies & diet","I'm allergic to shrimp and crab","エビとカニのアレルギーがあります","Ebi to kani no arerugī ga arimasu"],
-["Allergies & diet","Does this contain shrimp or crab?","これにエビやカニは入っていますか？","Kore ni ebi ya kani wa haitte imasu ka?"],
-["Allergies & diet","Please make it without this","これを抜いてください","Kore o nuite kudasai"],
-["Allergies & diet","I'm vegetarian","ベジタリアンです","Bejitarian desu"],
-["Allergies & diet","I don't eat meat or fish","肉と魚は食べられません","Niku to sakana wa taberaremasen"],
-["Allergies & diet","Is there fish stock (dashi) in this?","これに魚のだしは入っていますか？","Kore ni sakana no dashi wa haitte imasu ka?"],
-["Allergies & diet","I can't eat pork","豚肉が食べられません","Butaniku ga taberaremasen"],
-["Allergies & diet","I don't drink alcohol","お酒は飲めません","Osake wa nomemasen"],
-["Salon & beauty","I have a reservation","予約しています","Yoyaku shite imasu"],
-["Salon & beauty","Just a trim, please","毛先だけ整えてください","Kesaki dake totonoete kudasai"],
-["Salon & beauty","Like this photo, please","この写真のようにしてください","Kono shashin no yō ni shite kudasai"],
-["Salon & beauty","About this much, please","このくらいでお願いします","Kono kurai de onegai shimasu"],
-["Salon & beauty","Please don't cut it too short","短くしすぎないでください","Mijikaku shisuginaide kudasai"],
-["Salon & beauty","The water is too hot","お湯が熱いです","Oyu ga atsui desu"],
-["Salon & beauty","It's fine, thank you","大丈夫です","Daijōbu desu"],
-["Salon & beauty","Gel nails, please","ジェルネイルをお願いします","Jeru neiru o onegai shimasu"],
-["Salon & beauty","This design, please","このデザインでお願いします","Kono dezain de onegai shimasu"],
-["Getting around","Please take me to this address","この住所までお願いします","Kono jūsho made onegai shimasu"],
-["Getting around","Please stop here","ここで止めてください","Koko de tomete kudasai"],
-["Getting around","Does this train go to Hakata?","この電車は博多に行きますか？","Kono densha wa Hakata ni ikimasu ka?"],
-["Getting around","Which platform for Arita?","有田行きは何番線ですか？","Arita-yuki wa nanbansen desu ka?","ありたゆきはなんばんせんですか？"],
-["Getting around","Where should I get off?","どこで降りればいいですか？","Doko de orireba ii desu ka?"],
-["Getting around","Please tell me when we get there","着いたら教えてください","Tsuitara oshiete kudasai"],
-["Getting around","Where can I buy a ticket?","切符はどこで買えますか？","Kippu wa doko de kaemasu ka?"],
-["Getting around","Is this seat free?","この席は空いていますか？","Kono seki wa aite imasu ka?"],
-["Getting around","How long does it take?","どのくらいかかりますか？","Dono kurai kakarimasu ka?"],
-["Getting around","Is there a coin locker?","コインロッカーはありますか？","Koin rokkā wa arimasu ka?"],
-["Shopping & cash","Is it cash only?","現金のみですか？","Genkin nomi desu ka?"],
-["Shopping & cash","Can I pay by card?","カードで払えますか？","Kādo de haraemasu ka?"],
-["Shopping & cash","Is there an ATM nearby?","近くにATMはありますか？","Chikaku ni ē-tī-emu wa arimasu ka?","ちかくにエーティーエムはありますか？"],
-["Shopping & cash","I'm just looking, thank you","見ているだけです","Mite iru dake desu"],
-["Shopping & cash","Can I try this on?","試着してもいいですか？","Shichaku shite mo ii desu ka?"],
-["Shopping & cash","Do you have another color?","他の色はありますか？","Hoka no iro wa arimasu ka?"],
-["Shopping & cash","Could you gift-wrap it?","プレゼント用に包んでもらえますか？","Purezento-yō ni tsutsunde moraemasu ka?","プレゼントように、つつんでもらえますか？"],
-["Shopping & cash","Tax-free, please","免税でお願いします","Menzei de onegai shimasu"],
-["Shopping & cash","Can you ship this overseas?","海外に発送できますか？","Kaigai ni hassō dekimasu ka?"],
-["Shopping & cash","No bag, thank you","袋はいりません","Fukuro wa irimasen"],
-["Hotel & onsen","I'd like to check in","チェックインをお願いします","Chekkuin o onegai shimasu"],
-["Hotel & onsen","Can you keep my luggage?","荷物を預かってもらえますか？","Nimotsu o azukatte moraemasu ka?"],
-["Hotel & onsen","What time is breakfast?","朝食は何時ですか？","Chōshoku wa nanji desu ka?"],
-["Hotel & onsen","What time is dinner?","夕食は何時ですか？","Yūshoku wa nanji desu ka?"],
-["Hotel & onsen","Can I use the onsen now?","今、温泉に入れますか？","Ima, onsen ni hairemasu ka?"],
-["Hotel & onsen","Is it OK if I have a tattoo?","タトゥーがあっても大丈夫ですか？","Tatū ga atte mo daijōbu desu ka?"],
-["Hotel & onsen","Could I have another towel?","タオルをもう一枚もらえますか？","Taoru o mō ichimai moraemasu ka?"],
-["Emergency","Help!","助けて！","Tasukete!"],
-["Emergency","Please call an ambulance","救急車を呼んでください","Kyūkyūsha o yonde kudasai"],
-["Emergency","Please call the police","警察を呼んでください","Keisatsu o yonde kudasai"],
-["Emergency","I don't feel well","気分が悪いです","Kibun ga warui desu"],
-["Emergency","It hurts here","ここが痛いです","Koko ga itai desu"],
-["Emergency","Is there a hospital nearby?","近くに病院はありますか？","Chikaku ni byōin wa arimasu ka?"],
-["Emergency","Is there a pharmacy nearby?","近くに薬局はありますか？","Chikaku ni yakkyoku wa arimasu ka?"],
-["Emergency","I'm lost","道に迷いました","Michi ni mayoimashita"],
-["Emergency","I lost my wallet","財布をなくしました","Saifu o nakushimashita"],
-["Emergency","I lost my phone","スマホをなくしました","Sumaho o nakushimashita"],
-["Emergency","Please call this number","この番号に電話してください","Kono bangō ni denwa shite kudasai"]
-];
-const HEAR=[
-["いらっしゃいませ","Irasshaimase","Welcome!","No reply needed. A smile or a nod is perfect."],
-["何名様ですか？","Nanmei-sama desu ka?","How many people?","Show fingers, or say ふたりです (two)."],
-["ご予約はありますか？","Go-yoyaku wa arimasu ka?","Do you have a reservation?","はい = yes, いいえ = no."],
-["少々お待ちください","Shōshō omachi kudasai","One moment, please",""],
-["満席です","Manseki desu","We're full","Try asking: どのくらい待ちますか？ (how long?)"],
-["こちらへどうぞ","Kochira e dōzo","This way, please",""],
-["ご注文はお決まりですか？","Go-chūmon wa okimari desu ka?","Are you ready to order?",""],
-["ラストオーダーです","Rasuto ōdā desu","Last orders","The kitchen is closing soon."],
-["以上でよろしいですか？","Ijō de yoroshii desu ka?","Is that everything?","はい = yes, that's all."],
-["現金のみです","Genkin nomi desu","Cash only","Ask: 近くにATMはありますか？ (Is there an ATM nearby?)"],
-["お会計はあちらです","Okaikei wa achira desu","Please pay over there","In many places you pay at the register, not at the table."],
-["ポイントカードはお持ちですか？","Pointo kādo wa omochi desu ka?","Do you have a points card?","Just say いいえ (no)."],
-["袋はご利用ですか？","Fukuro wa go-riyō desu ka?","Do you need a bag?","Bags often cost a few yen."],
-["温めますか？","Atatamemasu ka?","Shall I heat it up?","Common at convenience stores."],
-["靴を脱いでください","Kutsu o nuide kudasai","Please take off your shoes","Look for slippers by the entrance."],
-["ありがとうございました","Arigatō gozaimashita","Thank you for coming","A small nod back is polite."]
-];
-const SAMPLE={trip:"Anna's Kyushu trip",sub:"Fukuoka & Arita · Kyushu Local Trip",
- phrases:P.map((p,i)=>({id:"s"+i,cat:p[0],en:p[1],jp:p[2],ro:p[3],yo:p[4]||""}))};
-const AUDIO_JP=Object.fromEntries(P.map((p,i)=>["s"+i,p[2]]));
 const REPLY=[["はい","Yes"],["いいえ","No"],["大丈夫です","I'm fine"],["ちょっと待ってください","One moment"]];
 
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let data=store.get("pjb-data")||structuredClone(SAMPLE);
+let data={trip:"",sub:"",phrases:[]},HEAR=[],CODE="",STAFF=false;
 let favs=new Set(store.get("pjb-favs")||[]);
 let tab=store.get("pjb-tab")==="hear"?"hear":"say", cat=store.get("pjb-cat")||"Essentials";
 let editing=null,editMode=false,current=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const save=()=>store.set("pjb-data",data);
+const save=()=>{};
 const card=(o,id,extra="")=>`<div><div class="card" role="button" tabindex="0" data-show="${esc(id)}">
 <div class="t"><div class="en">${esc(o.en)}</div><div class="jp" lang="ja">${esc(o.jp)}</div><div class="ro">${esc(o.ro)}</div>${o.tip?`<div class="tip">${esc(o.tip)}</div>`:""}</div>${extra}</div></div>`;
 
@@ -275,8 +184,8 @@ function render(){head();renderTabs();chips();(tab==="hear"?renderHear:renderSay
 
 function find(key){
   const [k,id]=key.split(/:(.*)/s);
-  if(k==="p"){const p=data.phrases.find(x=>x.id===id);if(!p)return;const rec=AUDIO_JP[p.id]===p.jp?"audio/p"+p.id.slice(1)+".mp3":"";return{jp:p.jp,ro:p.ro,en:p.en,say:p.yo||p.jp,audio:rec,label:"Show this to staff"}}
-  if(k==="h"){const x=HEAR[+id];return x&&{jp:x[0],ro:x[1],en:x[2]+(x[3]?" · "+x[3]:""),say:x[0],audio:"audio/h"+id+".mp3",label:"You may hear this"}}
+  if(k==="p"){const p=data.phrases.find(x=>x.id===id);if(!p)return;const rec=p.au?"audio/"+p.au+".mp3":"";return{jp:p.jp,ro:p.ro,en:p.en,say:p.yo||p.jp,audio:rec,label:"Show this to staff"}}
+  if(k==="h"){const x=HEAR[+id];return x&&{jp:x[0],ro:x[1],en:x[2]+(x[3]?" · "+x[3]:""),say:x[0],audio:x[4]?"audio/"+x[4]+".mp3":"",label:"You may hear this"}}
   if(k==="r"){const r=REPLY[+id];return r&&{jp:r[0],ro:"",en:r[1],say:r[0],audio:"audio/r"+id+".mp3",label:"Your reply"}}
 }
 function openShow(key){current=find(key);if(!current)return;$("sLabel").textContent=current.label;$("sJp").textContent=current.jp;$("sRo").textContent=current.ro;$("sEn").textContent=current.en;$("sMsg").textContent="";$("show").classList.add("on");$("close").focus()}
@@ -332,17 +241,35 @@ function clearForm(){editing=null;for(const f of ["fEn","fJp","fRo","fYo"])$(f).
 $("cancel").addEventListener("click",clearForm);
 $("save").addEventListener("click",()=>{const p={cat:$("fCat").value,en:$("fEn").value.trim(),jp:$("fJp").value.trim(),ro:$("fRo").value.trim(),yo:$("fYo").value.trim()};
   if(!p.en||!p.jp){$("edMsg").textContent="English and Japanese are both needed.";return}
-  if(editing){Object.assign(data.phrases.find(x=>x.id===editing),p);$("edMsg").textContent="Saved."}else{data.phrases.push({id:"u"+Date.now(),...p});cat=p.cat;$("edMsg").textContent="Added to "+p.cat+"."}
+  if(editing){const o=data.phrases.find(x=>x.id===editing);if(o.jp!==p.jp)delete o.au;Object.assign(o,p);$("edMsg").textContent="Saved."}else{data.phrases.push({id:"u"+Date.now(),...p});cat=p.cat;$("edMsg").textContent="Added to "+p.cat+"."}
   save();clearForm();tab="say";render()});
-$("copyAll").addEventListener("click",async()=>{const t=JSON.stringify(data);$("io").value=t;try{await navigator.clipboard.writeText(t);$("edMsg").textContent="Copied all data."}catch(e){$("edMsg").textContent="Select the text in the box and copy it."}});
+$("copyAll").addEventListener("click",async()=>{const t=JSON.stringify({...data,hear:HEAR});$("io").value=t;try{await navigator.clipboard.writeText(t);$("edMsg").textContent="Copied all data."}catch(e){$("edMsg").textContent="Select the text in the box and copy it."}});
 $("load").addEventListener("click",()=>{try{const d=JSON.parse($("io").value);if(!Array.isArray(d.phrases))throw 0;
   data={trip:String(d.trip||"My Kyushu trip"),sub:String(d.sub||""),
-   phrases:d.phrases.filter(p=>p&&p.en&&p.jp).map((p,i)=>({id:String(p.id||"i"+i),cat:CATS.includes(p.cat)&&p.cat!=="Saved"?p.cat:"Essentials",en:String(p.en),jp:String(p.jp),ro:String(p.ro||""),yo:String(p.yo||"")}))};
+   phrases:d.phrases.filter(p=>p&&p.en&&p.jp).map((p,i)=>({id:String(p.id||"i"+i),cat:CATS.includes(p.cat)&&p.cat!=="Saved"?p.cat:"Essentials",en:String(p.en),jp:String(p.jp),ro:String(p.ro||""),yo:String(p.yo||""),...(p.au?{au:String(p.au)}:{})}))};
   save();render();$("edMsg").textContent="Loaded "+data.phrases.length+" phrases."}catch(e){$("edMsg").textContent="That doesn't look like a saved set."}});
-$("reset").addEventListener("click",()=>{data=structuredClone(SAMPLE);save();render();$("edMsg").textContent="Back to the sample trip."});
+$("reset").addEventListener("click",()=>{location.reload()});
 
 try{speechSynthesis.getVoices()}catch(e){}
-render();
+
+async function fileFor(code){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("pjb:"+code.trim().toLowerCase()));return "trips/"+[...new Uint8Array(b)].slice(0,12).map(x=>x.toString(16).padStart(2,"0")).join("")+".json"}
+function showLock(m){$("app").hidden=true;$("replyNav").hidden=true;$("lock").hidden=false;$("lockMsg").textContent=m||""}
+function use(d){data={trip:String(d.trip||"My Kyushu trip"),sub:String(d.sub||""),phrases:d.phrases};HEAR=d.hear||[];$("lock").hidden=true;$("app").hidden=false;$("replyNav").hidden=false;$("toggleEdit").hidden=!STAFF;render()}
+async function boot(){
+  const q=new URLSearchParams(location.search);STAFF=q.get("staff")==="1";
+  CODE=(q.get("t")||store.get("pjb-code")||"").trim().toLowerCase();
+  if(!CODE){showLock();return}
+  let d=null,gone=false;
+  try{const r=await fetch(await fileFor(CODE),{cache:"no-cache"});if(r.ok)d=await r.json();else if(r.status===404)gone=true}catch(e){}
+  if(d&&Array.isArray(d.phrases)){store.set("pjb-code",CODE);store.set("pjb-trip",d);use(d);return}
+  const c=store.get("pjb-trip");
+  if(!gone&&c&&store.get("pjb-code")===CODE&&Array.isArray(c.phrases)){use(c);return}
+  if(gone){store.set("pjb-code","");store.set("pjb-trip",null)}
+  showLock(gone?"That code doesn't match. Check the link we sent you.":"Couldn't load your phrasebook. Check your connection and try again.");
+}
+$("unlock").addEventListener("click",()=>{const v=$("code").value.trim();if(!v)return;location.href=location.pathname+"?t="+encodeURIComponent(v.toLowerCase())});
+$("code").addEventListener("keydown",e=>{if(e.key==="Enter")$("unlock").click()});
+boot();
 }
 </script>
 </body>
