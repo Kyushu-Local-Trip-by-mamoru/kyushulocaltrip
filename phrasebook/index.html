@@ -253,6 +253,11 @@ $("reset").addEventListener("click",()=>{location.reload()});
 try{speechSynthesis.getVoices()}catch(e){}
 
 async function fileFor(code){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("pjb:"+code.trim().toLowerCase()));return "trips/"+[...new Uint8Array(b)].slice(0,12).map(x=>x.toString(16).padStart(2,"0")).join("")+".json"}
+const b64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+async function unseal(e,code){const km=await crypto.subtle.importKey("raw",new TextEncoder().encode("pjb:"+code),"PBKDF2",false,["deriveKey"]);
+  const k=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b64(e.s),iterations:200000,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(e.i)},k,b64(e.c))))}
+const expired=d=>d&&d.exp&&new Date(d.exp+"T23:59:59+09:00")<new Date();
 function showLock(m){$("app").hidden=true;$("replyNav").hidden=true;$("lock").hidden=false;$("lockMsg").textContent=m||""}
 function use(d){data={trip:String(d.trip||"My Kyushu trip"),sub:String(d.sub||""),phrases:d.phrases};HEAR=d.hear||[];$("lock").hidden=true;$("app").hidden=false;$("replyNav").hidden=false;$("toggleEdit").hidden=!STAFF;render()}
 async function boot(){
@@ -260,7 +265,8 @@ async function boot(){
   CODE=(q.get("t")||store.get("pjb-code")||"").trim().toLowerCase();
   if(!CODE){showLock();return}
   let d=null,gone=false;
-  try{const r=await fetch(await fileFor(CODE),{cache:"no-cache"});if(r.ok)d=await r.json();else if(r.status===404)gone=true}catch(e){}
+  try{const r=await fetch(await fileFor(CODE),{cache:"no-cache"});if(r.ok)d=await unseal(await r.json(),CODE);else if(r.status===404)gone=true}catch(e){}
+  if(expired(d)||(!d&&expired(store.get("pjb-trip")))){store.set("pjb-trip",null);showLock("This phrasebook has expired. Email contact@kyushulocaltrip.com if you need it again.");return}
   if(d&&Array.isArray(d.phrases)){store.set("pjb-code",CODE);store.set("pjb-trip",d);use(d);return}
   const c=store.get("pjb-trip");
   if(!gone&&c&&store.get("pjb-code")===CODE&&Array.isArray(c.phrases)){use(c);return}
