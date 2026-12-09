@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Kyushu by Train</title>
+<meta name="claude:search" content="A route page for overseas visitors: towns in Saga and Nagasaki reachable by train from Fukuoka, shown as two line diagrams with travel times from Hakata (Takeo-Onsen, Ureshino-Onsen, Arita, Sasebo, Karatsu, Imari), links to pocket guides, and sample trips. In English, Japanese, Chinese and Korean.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friendly railway leaflet
+   IDEA: a line diagram you read top to bottom, like a route map above a carriage door
+   PICTURE: two lines of station dots out of Hakata
+   COLOUR and TYPE: white, cobalt #1d3f8f, vermilion #c8332b; Zen Maru Gothic + Noto Sans JP
+   LAYOUT: one column up to 760px; header band, two line cards, sample trips */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1530);--surface:light-dark(#fff,#16204a);--ink:light-dark(#14203f,#e8edfb);--muted:light-dark(#4f5b78,#a9b4d6);
+--blue:light-dark(#1d3f8f,#8eaaf5);--blue-ink:light-dark(#fff,#0d1530);--red:light-dark(#c8332b,#ff8a7e);--tile:light-dark(#eef2fb,#1f2b5c);--line:light-dark(#d5dcef,#2c3a72);
+--display:"Zen Maru Gothic","Noto Sans JP",system-ui,sans-serif;--body:"Noto Sans JP",system-ui,-apple-system,"Segoe UI",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[lang=zh-Hant]{--body:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;--display:var(--body)}
+:root[lang=zh-Hans]{--body:"PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;--display:var(--body)}
+:root[lang=ko]{--body:"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;--display:var(--body)}
+*{box-sizing:border-box;min-width:0}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.65 var(--body);overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{background:var(--blue);color:var(--blue-ink)}.top .wrap{padding-top:24px;padding-bottom:28px;display:flex;flex-direction:column;gap:12px}
+h1{font:900 clamp(26px,5vw,38px)/1.2 var(--display);margin:0;text-wrap:balance}
+.sub{margin:0;max-width:56ch;font-size:15px;opacity:.93}
+.langs{display:flex;flex-wrap:wrap;gap:8px}
+.langs button{border:1.5px solid currentColor;background:transparent;border-radius:999px;padding:4px 14px;font-size:14px;font-weight:700;min-height:40px}
+.langs button[aria-pressed=true]{background:var(--blue-ink);color:var(--blue);border-color:var(--blue-ink)}
+main{display:flex;flex-direction:column;gap:22px;padding:22px 0 40px}
+.linecard{border:1.5px solid var(--line);border-radius:22px;padding:16px}
+h2{font:700 20px/1.35 var(--display);margin:0 0 4px}
+.how{margin:0 0 14px;color:var(--muted);font-size:15px}
+.stops{list-style:none;margin:0;padding:0;position:relative}
+.stops::before{content:"";position:absolute;left:21px;top:22px;bottom:22px;width:4px;border-radius:2px;background:var(--blue)}
+.stop{position:relative;padding:0 0 16px 60px}.stop:last-child{padding-bottom:0}
+.dot{position:absolute;left:0;top:0;width:46px;height:46px;border-radius:50%;background:var(--surface);border:3px solid var(--blue);color:var(--blue);display:grid;place-items:center;font:700 20px "Zen Maru Gothic","Noto Sans JP",sans-serif}
+.stop.start .dot{background:var(--blue);color:var(--blue-ink);font-size:13px}
+.stop.branch .dot{border-style:dashed;border-color:var(--red);color:var(--red)}
+.nm{font:700 18px/1.3 var(--display)}.nm small{font-weight:400;font-size:14px;color:var(--muted);margin-left:6px;font-family:"Zen Maru Gothic","Noto Sans JP",sans-serif}
+.tm{font-size:13px;font-weight:700;color:var(--red);font-variant-numeric:tabular-nums}
+.why{margin:2px 0 6px;font-size:15px;color:var(--muted)}
+.go{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:var(--blue);color:var(--blue-ink);font-weight:700;font-size:14px;text-decoration:none}
+.soon{display:inline-block;font-size:13px;color:var(--muted);border:1.5px dashed var(--line);border-radius:999px;padding:1px 12px}
+.trips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+.trip{background:var(--tile);border-radius:16px;padding:14px 16px}.trip b{display:block;font-family:var(--display);margin-bottom:2px}.trip p{margin:0;font-size:15px;color:var(--muted)}
+.note{font-size:13px;color:var(--muted);margin:0}
+footer{border-top:1.5px solid var(--line);padding:16px 0 36px;font-size:13px;color:var(--muted)}footer a{color:var(--blue);font-weight:700}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><h1 data-i="title">Saga &amp; Nagasaki by train from Fukuoka</h1><p class="sub" data-i="sub"></p><div class="langs" id="langs" role="group" aria-label="Language"></div></div></header>
+<div class="wrap"><main><div id="lines"></div><section><h2 data-i="trips"></h2><div class="trips" id="trips"></div></section><p class="note" data-i="note"></p></main>
+<footer><span data-i="made"></span> <a href="https://kyushulocaltrip.com">Kyushu Local Trip</a> · Your go-to local in Kyushu</footer></div>
+<script>
+{
+const D={"UI": {"title": {"en": "Saga & Nagasaki by train from Fukuoka", "zt": "從福岡搭電車遊佐賀・長崎", "ko": "후쿠오카에서 열차로 떠나는 사가·나가사키", "ja": "福岡から列車でめぐる 佐賀・長崎", "zs": "从福冈搭电车游佐贺・长崎"}, "sub": {"en": "Hot springs, porcelain towns and a port city, all on two train lines out of Hakata. Pick a stop, or link several into one trip.", "zt": "溫泉、陶瓷小鎮和港都，都在從博多出發的兩條鐵路線上。選一站下車，或把幾站串成一趟旅行。", "ko": "온천, 도자기 마을, 항구 도시가 모두 하카타에서 출발하는 두 노선 위에 있습니다. 한 곳을 고르거나 여러 곳을 이어 보세요.", "ja": "温泉、やきものの町、港町。どれも博多から出る2つの路線の上にあります。ひとつ選んで降りても、いくつかつないで旅にしても。", "zs": "温泉、陶瓷小镇和港都，都在从博多出发的两条铁路线上。选一站下车，或把几站串成一趟旅行。"}, "from": {"en": "from Hakata", "zt": "從博多", "ko": "하카타에서", "ja": "博多から", "zs": "从博多"}, "open": {"en": "Open the pocket guide", "zt": "打開口袋指南", "ko": "포켓 가이드 열기", "ja": "ポケットガイドを開く", "zs": "打开口袋指南"}, "soon": {"en": "Guide coming soon", "zt": "指南製作中", "ko": "가이드 준비 중", "ja": "ガイドは準備中", "zs": "指南制作中"}, "trips": {"en": "Ways to link them", "zt": "串連玩法", "ko": "이어서 여행하기", "ja": "つなげて旅する", "zs": "串连玩法"}, "note": {"en": "Times are a guide for the fastest usual trains. Check today's times on Google Maps or the JR Kyushu site.", "zt": "時間為一般較快班次的參考值，請在 Google 地圖或 JR 九州網站確認當天班次。", "ko": "시간은 보통 빠른 열차 기준의 참고값입니다. 당일 시간은 Google 지도나 JR 규슈 사이트에서 확인하세요.", "ja": "所要時間は、ふだんの速い列車での目安です。当日の時刻は Google マップや JR九州のサイトで確認してください。", "zs": "时间为一般较快班次的参考值，请在 Google 地图或 JR 九州网站确认当天班次。"}, "made": {"en": "Made by", "zt": "製作：", "ko": "제작:", "ja": "制作：", "zs": "制作："}}, "LINES": [{"name": {"en": "The Midori line: Hakata to Sasebo", "zt": "綠號路線：博多 → 佐世保", "ko": "미도리 노선: 하카타 → 사세보", "ja": "特急みどりの路線：博多 → 佐世保", "zs": "绿号路线：博多 → 佐世保"}, "how": {"en": "One limited express, no changes: Midori or Huis Ten Bosch. Get off, look around, and catch a later train on.", "zt": "同一班特急、不必換車：「綠號」或「豪斯登堡號」。下車逛逛，再搭下一班繼續前進。", "ko": "특급 미도리 또는 하우스텐보스 한 번이면 환승 없이 갑니다. 내려서 둘러보고 다음 열차로 이어 가세요.", "ja": "特急「みどり」「ハウステンボス」1本で、乗り換えなし。降りて歩いて、次の列車で先へ進めます。", "zs": "同一班特急、不必换车：「绿号」或「豪斯登堡号」。下车逛逛，再搭下一班继续前进。"}, "stops": [{"ja": "武雄温泉", "ch": "武", "time": {"en": "about 1 h 5 min", "zt": "約1小時5分", "ko": "약 1시간 5분", "ja": "約1時間5分", "zs": "约1小时5分"}, "href": "https://kyushulocaltrip.com/takeo/", "name": {"en": "Takeo-Onsen", "zt": "武雄溫泉", "ko": "다케오온센", "ja": "武雄温泉", "zs": "武雄温泉"}, "why": {"en": "A 1,300-year-old hot spring, a vermilion gate and a 3,000-year-old tree.", "zt": "1300年歷史的溫泉、朱紅樓門和樹齡3000年的大樟樹。", "ko": "1300년 역사의 온천, 주홍색 누문, 수령 3000년의 녹나무.", "ja": "1300年の温泉、朱塗りの楼門、樹齢3000年の大楠。", "zs": "1300年历史的温泉、朱红楼门和树龄3000年的大樟树。"}}, {"ja": "嬉野温泉", "ch": "嬉", "branch": true, "time": {"en": "Takeo-Onsen + 1 stop by Shinkansen, or 30 min by bus", "zt": "從武雄溫泉搭新幹線1站，或巴士30分鐘", "ko": "다케오온센에서 신칸센 1정거장 또는 버스 30분", "ja": "武雄温泉から新幹線で1駅、またはバスで30分", "zs": "从武雄温泉搭新干线1站，或巴士30分钟"}, "href": null, "name": {"en": "Ureshino-Onsen", "zt": "嬉野溫泉", "ko": "우레시노온센", "ja": "嬉野温泉", "zs": "嬉野温泉"}, "why": {"en": "Silky hot-spring water and hills of green tea.", "zt": "滑嫩的美肌溫泉與滿山的綠茶園。", "ko": "매끄러운 온천수와 녹차밭 언덕.", "ja": "とろりとした美肌の湯と、お茶畑の丘。", "zs": "滑嫩的美肌温泉与满山的绿茶园。"}}, {"ja": "有田", "ch": "有", "time": {"en": "about 1 h 25 min", "zt": "約1小時25分", "ko": "약 1시간 25분", "ja": "約1時間25分", "zs": "约1小时25分"}, "href": "https://kyushulocaltrip.com/arita/", "name": {"en": "Arita", "zt": "有田", "ko": "아리타", "ja": "有田", "zs": "有田"}, "why": {"en": "The birthplace of Japanese porcelain: kilns, showrooms and old lanes.", "zt": "日本瓷器的發源地：窯元、展示間與老巷弄。", "ko": "일본 자기의 발상지. 가마, 쇼룸, 옛 골목.", "ja": "日本の磁器発祥の地。窯元、ショールーム、古い路地。", "zs": "日本瓷器的发源地：窑元、展示间与老巷弄。"}}, {"ja": "佐世保", "ch": "佐", "time": {"en": "about 2 h", "zt": "約2小時", "ko": "약 2시간", "ja": "約2時間", "zs": "约2小时"}, "href": null, "name": {"en": "Sasebo", "zt": "佐世保", "ko": "사세보", "ja": "佐世保", "zs": "佐世保"}, "why": {"en": "A port city with big burgers and the Kujuku islands.", "zt": "有大漢堡和九十九島的港都。", "ko": "큼직한 버거와 구주쿠시마가 있는 항구 도시.", "ja": "大きなバーガーと九十九島の港町。", "zs": "有大汉堡和九十九岛的港都。"}}]}, {"name": {"en": "The Karatsu line: Fukuoka to Karatsu, then on to Arita", "zt": "唐津路線：福岡 → 唐津，再前往有田", "ko": "가라쓰 노선: 후쿠오카 → 가라쓰, 그리고 아리타로", "ja": "唐津の路線：福岡 → 唐津、その先は有田へ", "zs": "唐津路线：福冈 → 唐津，再前往有田"}, "how": {"en": "The Fukuoka subway runs straight through onto the JR line to Karatsu. From Karatsu a local train goes to Imari, and a small private railway links Imari and Arita.", "zt": "福岡地鐵直通 JR 線到唐津。從唐津搭普通列車到伊萬里，再由小型私鐵連接伊萬里和有田。", "ko": "후쿠오카 지하철이 JR선으로 직통 운행해 가라쓰까지 갑니다. 가라쓰에서 보통열차로 이마리, 이마리에서 작은 사철로 아리타까지 이어집니다.", "ja": "福岡の地下鉄が、そのままJRに直通して唐津まで行きます。唐津からは普通列車で伊万里へ、伊万里と有田は小さな私鉄（松浦鉄道）で結ばれています。", "zs": "福冈地铁直通 JR 线到唐津。从唐津搭普通列车到伊万里，再由小型私铁连接伊万里和有田。"}, "stops": [{"ja": "唐津", "ch": "唐", "time": {"en": "about 1 h 20 min", "zt": "約1小時20分", "ko": "약 1시간 20분", "ja": "約1時間20分", "zs": "约1小时20分"}, "href": null, "name": {"en": "Karatsu", "zt": "唐津", "ko": "가라쓰", "ja": "唐津", "zs": "唐津"}, "why": {"en": "A castle town by the sea, home of Karatsu ware.", "zt": "海邊的城下町，唐津燒的故鄉。", "ko": "바닷가의 성 아랫마을, 가라쓰 도자기의 고장.", "ja": "海辺の城下町。唐津焼のふるさと。", "zs": "海边的城下町，唐津烧的故乡。"}}, {"ja": "伊万里", "ch": "伊", "time": {"en": "Karatsu + about 50 min", "zt": "從唐津約50分鐘", "ko": "가라쓰에서 약 50분", "ja": "唐津から約50分", "zs": "从唐津约50分钟"}, "href": null, "name": {"en": "Imari", "zt": "伊萬里", "ko": "이마리", "ja": "伊万里", "zs": "伊万里"}, "why": {"en": "Okawachiyama, a hidden village of kilns in the hills.", "zt": "大川內山：隱身山間的窯元聚落。", "ko": "산속에 숨은 가마 마을, 오카와치야마.", "ja": "山あいに隠れた窯元の里、大川内山。", "zs": "大川内山：隐身山间的窑元聚落。"}}, {"ja": "有田", "ch": "有", "time": {"en": "Imari + about 25 min", "zt": "從伊萬里約25分鐘", "ko": "이마리에서 약 25분", "ja": "伊万里から約25分", "zs": "从伊万里约25分钟"}, "href": "https://kyushulocaltrip.com/arita/", "name": {"en": "Arita", "zt": "有田", "ko": "아리타", "ja": "有田", "zs": "有田"}, "why": {"en": "Join the Midori line here and ride back to Hakata.", "zt": "在這裡接上綠號路線，搭車回博多。", "ko": "여기서 미도리 노선으로 갈아타 하카타로 돌아갑니다.", "ja": "ここで特急みどりの路線に合流して、博多へ戻れます。", "zs": "在这里接上绿号路线，搭车回博多。"}}]}], "TRIPS": [{"en": ["Day trip: porcelain and a bath", "Morning and lunch in Arita. On the way back, get off at Takeo-Onsen for the Tower Gate and a soak. Back in Hakata for dinner."], "zt": ["一日遊：陶瓷與泡湯", "上午和午餐在有田。回程在武雄溫泉站下車，看樓門、泡個湯，晚餐前回到博多。"], "ko": ["당일치기: 도자기와 온천", "오전과 점심은 아리타에서. 돌아오는 길에 다케오온센역에서 내려 누문과 온천을 즐기고, 저녁은 하카타에서."], "ja": ["日帰り：やきものと温泉", "午前とお昼は有田で。帰りに武雄温泉で降りて、楼門を見てひと風呂。夕食までに博多へ戻れます。"], "zs": ["一日游：陶瓷与泡汤", "上午和午餐在有田。回程在武雄温泉站下车，看楼门、泡个汤，晚餐前回到博多。"]}, {"en": ["Two days: two hot springs", "Day one in Takeo, then one stop on to Ureshino-Onsen for the night. Day two: tea fields in the morning, Arita in the afternoon."], "zt": ["兩天：兩座溫泉", "第一天逛武雄，再搭一站到嬉野溫泉住宿。第二天上午看茶園，下午到有田。"], "ko": ["1박 2일: 온천 두 곳", "첫날은 다케오, 한 정거장 더 가서 우레시노온센에서 숙박. 둘째 날 오전은 차밭, 오후는 아리타."], "ja": ["1泊2日：ふたつの温泉", "1日目は武雄、そこから1駅の嬉野温泉に泊まります。2日目は午前に茶畑、午後は有田へ。"], "zs": ["两天：两座温泉", "第一天逛武雄，再搭一站到嬉野温泉住宿。第二天上午看茶园，下午到有田。"]}, {"en": ["Two or three days: the pottery loop", "Fukuoka to Karatsu, then Imari, then Arita, staying a night in Takeo or Ureshino on the way back. Three pottery traditions in one circle."], "zt": ["兩到三天：陶瓷環線", "福岡 → 唐津 → 伊萬里 → 有田，回程在武雄或嬉野住一晚。一圈走完三種陶瓷傳統。"], "ko": ["2~3일: 도자기 일주", "후쿠오카 → 가라쓰 → 이마리 → 아리타, 돌아오는 길에 다케오나 우레시노에서 1박. 세 가지 도자기 전통을 한 바퀴에."], "ja": ["2〜3日：やきもの一周", "福岡 → 唐津 → 伊万里 → 有田とまわり、帰りに武雄か嬉野で1泊。3つのやきものの産地を、ぐるっと一周できます。"], "zs": ["两到三天：陶瓷环线", "福冈 → 唐津 → 伊万里 → 有田，回程在武雄或嬉野住一晚。一圈走完三种陶瓷传统。"]}]};
+const LANGS=[["en","English","en"],["ja","日本語","ja"],["zt","繁體中文","zh-Hant"],["zs","简体中文","zh-Hans"],["ko","한국어","ko"]];
+let lang="en";
+try{const s=localStorage.getItem("arita-lang");if(LANGS.some(l=>l[0]===s))lang=s;else{const n=(navigator.language||"").toLowerCase();if(n.startsWith("ja"))lang="ja";else if(/^zh-(tw|hk|mo|hant)/.test(n))lang="zt";else if(n.startsWith("zh"))lang="zs";else if(n.startsWith("ko"))lang="ko"}}catch(e){}
+const T=o=>o?(o[lang]??o.en):"",U=k=>T(D.UI[k]);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+function render(){
+ document.documentElement.lang=LANGS.find(l=>l[0]===lang)[2];
+ document.querySelectorAll('[data-i]').forEach(el=>{el.textContent=U(el.dataset.i)});
+ $('langs').innerHTML=LANGS.map(([k,n,h])=>`<button type="button" lang="${h}" data-l="${k}" aria-pressed="${k===lang}">${n}</button>`).join('');
+ $('lines').innerHTML=D.LINES.map(l=>`<section class="linecard" style="margin-bottom:22px"><h2>${esc(T(l.name))}</h2><p class="how">${esc(T(l.how))}</p><ol class="stops">
+  <li class="stop start"><span class="dot">博多</span><div class="nm">Hakata <small>${lang==="ja"?"":"博多"}</small></div><div class="why">Fukuoka</div></li>
+  ${l.stops.map(s=>`<li class="stop${s.branch?' branch':''}"><span class="dot" aria-hidden="true">${esc(s.ch)}</span><div class="nm">${esc(T(s.name))}<small>${lang==="ja"||lang==="zt"?"":esc(s.ja)}</small></div><div class="tm">${s.branch||/\+|から|從|에서/.test(T(s.time))?"":esc(U("from"))+" "}${esc(T(s.time))}</div><p class="why">${esc(T(s.why))}</p>${s.href?`<a class="go" href="${esc(s.href)}">${esc(U("open"))}</a>`:`<span class="soon">${esc(U("soon"))}</span>`}</li>`).join('')}</ol></section>`).join('');
+ $('trips').innerHTML=D.TRIPS.map(t=>{const [h,b]=T(t);return `<div class="trip"><b>${esc(h)}</b><p>${esc(b)}</p></div>`}).join('');
+}
+$('langs').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;lang=b.dataset.l;try{localStorage.setItem("arita-lang",lang)}catch(x){}render()});
+render();
+}
+</script>
+</body>
+</html>
