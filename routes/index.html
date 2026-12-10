@@ -7,7 +7,7 @@
 <title>Kyushu by Train</title>
 <meta name="claude:search" content="A route page for overseas visitors: towns in Saga and Nagasaki reachable by train from Fukuoka, shown as two line diagrams with travel times from Hakata (Takeo-Onsen, Ureshino-Onsen, Arita, Sasebo, Karatsu, Imari), links to pocket guides, and sample trips. In English, Japanese, Chinese and Korean.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;600;700&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a friendly railway leaflet
    IDEA: a line diagram you read top to bottom, like a route map above a carriage door
@@ -54,6 +54,28 @@ h2{font:700 20px/1.35 var(--display);margin:0 0 4px}
 .trip{background:var(--tile);border-radius:16px;padding:14px 16px}.trip b{display:block;font-family:var(--display);margin-bottom:2px}.trip p{margin:0;font-size:15px;color:var(--muted)}
 .note{font-size:13px;color:var(--muted);margin:0}
 footer{border-top:1.5px solid var(--line);padding:16px 0 36px;font-size:13px;color:var(--muted)}footer a{color:var(--blue);font-weight:700}
+/* Modern pass, matching the town guides: porcelain white, ink type, the double cobalt rim band. */
+:root{--bg:light-dark(#fafbfc,#0c1226);--surface:light-dark(#fff,#151d3c);--ink:light-dark(#0f1a3a,#eef1fb);--muted:light-dark(#566079,#a9b3d0);--tile:light-dark(#eef1f7,#1b2548);--line:light-dark(#e2e6ef,#2a3560);
+ --display:"Bricolage Grotesque","Figtree",system-ui,-apple-system,"Segoe UI","Zen Kaku Gothic New","Noto Sans JP",sans-serif}
+:root[lang=ja]{--display:"Zen Kaku Gothic New","Noto Sans JP",system-ui,sans-serif}
+:root[lang=zh-Hant],:root[lang=zh-Hans],:root[lang=ko]{--display:var(--body)}
+:root[lang=en] :is(h1,h2,h3){letter-spacing:-.025em}
+.top{background:var(--bg);color:var(--ink)}.top .wrap{padding-top:16px;padding-bottom:30px;gap:14px}
+.top::after{content:"";display:block;height:14px;border-top:6px solid var(--blue);border-bottom:2px solid var(--blue)}
+h1{font:800 clamp(34px,9vw,56px)/1.04 var(--display)}
+:root[lang=ja] h1,:root[lang=ko] h1,:root[lang^=zh] h1{font-weight:900;line-height:1.2;font-size:clamp(28px,7.4vw,48px)}
+.sub{opacity:1;color:var(--muted);font-size:16px}
+.langs button{border:1.5px solid var(--line);color:var(--ink);min-height:38px}
+.langs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.linecard{border:0;background:var(--surface);box-shadow:0 0 0 1.5px var(--line);border-radius:24px;padding:20px 18px}
+h2{font:800 24px/1.2 var(--display)}
+:root[lang=ja] h2,:root[lang=ko] h2,:root[lang^=zh] h2{font-weight:900;font-size:22px;line-height:1.35}
+.dot,.nm small{font-family:"Zen Kaku Gothic New","Noto Sans JP",sans-serif}
+.dot{border-width:2.5px;font-weight:900}
+.nm{font-size:20px}
+.tm{color:var(--muted)}
+.go{border-radius:999px;background:var(--ink);color:var(--bg);padding:0 18px}
+.trip{border-radius:20px}
 </style>
 </head>
 <body>
